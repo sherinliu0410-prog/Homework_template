@@ -1510,6 +1510,22 @@ function requestCompletionCelebration(memoId) {
     queuedCelebrationMemoIds.push(memoId);
   }
 }
+function cancelCompletionCelebration(memoId) {
+  queuedCelebrationMemoIds = queuedCelebrationMemoIds.filter(
+    (id) => id !== memoId,
+  );
+  if (celebratingMemoId === memoId) {
+    if (queuedCelebrationMemoIds.length > 0) {
+      celebratingMemoId = queuedCelebrationMemoIds.shift();
+      celebrationState = "candle";
+    } else {
+      celebratingMemoId = null;
+      celebrationState = "normal";
+      fireworks = [];
+      setQuickGuideStep("complete");
+    }
+  }
+}
 function startFireworks() {
   if (celebrationState !== "candle" || fireworks.length > 0) return;
   hideQuickGuide();
@@ -2830,6 +2846,8 @@ function renderMemoList() {
         memo.completed = check.checked;
         if (!wasCompleted && memo.completed) {
           requestCompletionCelebration(memo.id);
+        } else if (wasCompleted && !memo.completed) {
+          cancelCompletionCelebration(memo.id);
         }
         saveData();
         updateProgressInfo();
